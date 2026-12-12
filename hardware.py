@@ -1,24 +1,24 @@
-import GPUtil
 import psutil
 
-gpu = GPUtil.getGPUs()[0]  # Get the first GPU
+class Motherboard:
+    def get_ram_usage(self):
+        return psutil.virtual_memory().percent
 
-gpu_colour_selector = lambda temp, slowdown, shutdown, max_temp: (
-    "black" if temp < max_temp else
-    "yellow" if max_temp <= temp < slowdown else
-    "red" if slowdown <= temp < shutdown else
-    "blue"  # Default case (should not occur with valid thresholds)
-)
+    def get_disk_usage(self):
+        return psutil.disk_usage('/').percent
 
-def cpu_colour_selector(temp=None):
-    if temp is None:
-        return "black"  # Default color if no temperature is provided
-    else:
-        if temp < 60:
-            return "black"
-        elif 60 <= temp < 80:
-            return "yellow"
-        elif 80 <= temp < 90:
-            return "red"
-        else:
-            return "blue"  # Default case (should not occur with valid thresholds)
+    def get_network_speed(self):
+        net_io = psutil.net_io_counters()
+        return net_io.bytes_sent + net_io.bytes_recv
+
+    def get_main_ssd_temp(self):
+        temps = psutil.sensors_temperatures()
+        return temps['nvme'][0].current if 'nvme' in temps else None
+
+    def get_secondary_ssd_temp(self):
+        temps = psutil.sensors_temperatures()
+        return temps['nvme'][1].current if 'nvme' in temps and len(temps['nvme']) > 1 else None
+
+    def get_ethernet_controller_temp(self):
+        temps = psutil.sensors_temperatures()
+        return temps['r8169_0_f00:00'][0].current if 'r8169_0_f00:00' in temps else None
