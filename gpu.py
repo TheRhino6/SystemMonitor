@@ -1,11 +1,35 @@
 import pynvml
 
+def get_gpu_count():
+    pynvml.nvmlInit()
+    count = pynvml.nvmlDeviceGetCount()
+    pynvml.nvmlShutdown()
+    return count
+
+def get_gpu_list():
+    count = get_gpu_count()
+    gpus = []
+    for i in range(0, count):
+        gpu = GPU(i+1)
+        gpus.append(gpu)
+    return gpus
+
 class GPU:
-    def __init__(self):
+    def __init__(self, index):
         pynvml.nvmlInit()
         self._initialized = True
         handle = pynvml.nvmlDeviceGetHandleByIndex(0)  # Get handle for the first GPU
         self.gpu = handle if handle else None # Get the first GPU if it exists, otherwise set to None
+        self.__index = index
+
+    def get_index(self):
+        return self.__index
+
+    def get_name(self):
+        if get_gpu_count() == 1:
+            return "GPU Temp:"
+        else:
+            return f"GPU{self.__index} Temp:"
 
     def get_temp(self):
         return pynvml.nvmlDeviceGetTemperature(self.gpu, pynvml.NVML_TEMPERATURE_GPU) if self.gpu else None
