@@ -3,6 +3,7 @@ from tkinter import ttk
 from cpu import CPU
 from gpu import *
 from hardware import *
+from constants import *
 
 # Create list while creating objects
 def create_hardware_list():
@@ -26,7 +27,7 @@ def label_create(frm, hardware):
             ttk.Label(frm, text="CPU Usage:").grid(column=0, row=row_count)
             cpu_label = ttk.Label(frm, text="0%")
             cpu_label.grid(column=1, row=row_count)
-            cpu_usage = {"label": cpu_label, "method": hardware["cpu"].get_usage, "unit": "%", "colour": "black"}
+            cpu_usage = {"label": cpu_label, "method": hardware["cpu"].get_usage, "unit": "%", "colour": STD_TXT}
             label_list["CPU_Usage"] = cpu_usage
             row_count += 1
 
@@ -41,21 +42,21 @@ def label_create(frm, hardware):
             ttk.Label(frm, text="RAM Usage:").grid(column=0, row=row_count)
             ram_label = ttk.Label(frm, text="0%")
             ram_label.grid(column=1, row=row_count)
-            ram_usage = {"label": ram_label, "method": hardware["motherboard"].get_ram_usage, "unit": "%", "colour": "black"}
+            ram_usage = {"label": ram_label, "method": hardware["motherboard"].get_ram_usage, "unit": "%", "colour": STD_TXT}
             label_list["RAM_Usage"] = ram_usage
             row_count += 1
 
             ttk.Label(frm, text="Disk Usage:").grid(column=0, row=row_count)
             disk_label = ttk.Label(frm, text="0%")
             disk_label.grid(column=1, row=row_count)
-            disk_usage = {"label": disk_label, "method": hardware["motherboard"].get_disk_usage, "unit": "%", "colour": "black"}
+            disk_usage = {"label": disk_label, "method": hardware["motherboard"].get_disk_usage, "unit": "%", "colour": STD_TXT}
             label_list["Disk_usage"] = disk_usage
             row_count += 1
 
             ttk.Label(frm, text="Network Speed:").grid(column=0, row=row_count)
             net_label = ttk.Label(frm, text="0 bytes/s")
             net_label.grid(column=1, row=row_count)
-            net_speed = {"label": net_label, "method": lambda: f"{hardware['motherboard'].get_network_speed() / 1000000:.2f}", "unit": " MB/s", "colour": "black"}
+            net_speed = {"label": net_label, "method": lambda: f"{hardware['motherboard'].get_network_speed() / 1000000:.2f}", "unit": " MB/s", "colour": STD_TXT}
             label_list["Net_Speed"] = net_speed
             row_count += 1
 

@@ -1,4 +1,5 @@
 import pynvml
+from constants import *
 
 def get_gpu_count():
     pynvml.nvmlInit()
@@ -46,13 +47,13 @@ class GPU:
     def get_colour(self):
         temp = self.get_temp()
         if temp is None:
-            return "grey"  # Unknown temperature
+            return UNKN_TXT  # Unknown temperature
         elif temp < self.get_max_temp():
-            return "black"
+            return STD_TXT
         elif self.get_max_temp() <= temp < self.get_slowdown_temp():
-            return "yellow"
+            return WAR_TXT
         elif self.get_slowdown_temp() <= temp < self.get_shutdown_temp():
-            return "red"
+            return CRIT_TXT
         else:
             return "blue"
 

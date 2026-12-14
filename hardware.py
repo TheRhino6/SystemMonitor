@@ -1,4 +1,5 @@
 import psutil
+from constants import *
 
 class Motherboard:
     def get_ram_usage(self):
@@ -62,12 +63,12 @@ class SSD:
     def get_colour(self):
         temp = self.get_temp()
         if temp is None:
-            return "grey"
+            return UNKN_TXT
         elif temp < self.get_high_temp():
-            return "black"
+            return STD_TXT
         elif self.get_high_temp() <= temp < self.get_critical_temp():
-            return "yellow"
+            return WAR_TXT
         elif self.get_critical_temp() <= temp:
-            return "red"
+            return CRIT_TXT
         else:
-            return "blue"
+            return ERR_TXT

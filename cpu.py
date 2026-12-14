@@ -1,5 +1,6 @@
 import psutil
 from pathlib import Path
+from constants import *
 
 def detect_cpu_family():
     model_path = Path("/proc/device-tree/model")
@@ -48,12 +49,12 @@ class CPU:
     def get_colour(self):
         temp = self.get_temp()
         if temp is None:
-            return "grey"  # Unknown temperature
+            return UNKN_TXT  # Unknown temperature
         elif temp < 70:
-            return "black"
+            return STD_TXT
         elif 70 <= temp < 80:
-            return "yellow"
+            return WAR_TXT
         elif 80 <= temp < 90:
-            return "red"
+            return CRIT_TXT
         else:
-            return "blue"
+            return ERR_TXT
