@@ -47,8 +47,10 @@ def main():
     # Create labels for CPU, RAM, Disk, Network, GPU and SSDs
     body = label_create(frm, hardware)
     labels, row_count = body
-    ttk.Button(frm, text="Quit", style="App.TButton", command = on_closing).grid(column=1, row=row_count)
-    ttk.Button(frm, text="Hide", style="App.TButton", command=minimize_window).grid(column=0, row=row_count)
+    ttk.Label(frm, text="Current").grid(column=1, row=0)
+    ttk.Label(frm, text="Peak").grid(column=2, row=0)
+    ttk.Button(frm, text="Quit", style="App.TButton", command = on_closing).grid(column=2, row=row_count)
+    ttk.Button(frm, text="Hide", style="App.TButton", command=minimize_window).grid(column=1, row=row_count)
 
     # Initial call to start the refresh loop
     refreshVitals(labels)

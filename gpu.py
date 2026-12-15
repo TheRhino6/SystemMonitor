@@ -22,6 +22,7 @@ class GPU:
         handle = pynvml.nvmlDeviceGetHandleByIndex(0)  # Get handle for the first GPU
         self.gpu = handle if handle else None # Get the first GPU if it exists, otherwise set to None
         self.__index = index
+        self.peak_temp = float("-inf")
 
     def get_index(self):
         return self.__index
@@ -56,6 +57,12 @@ class GPU:
             return CRIT_TXT
         else:
             return "blue"
+
+    def get_peak_temp(self):
+        temp = self.get_temp()
+        if temp > self.peak_temp:
+            self.peak_temp = temp
+        return self.peak_temp
 
     def __close__(self):
         if self._initialized:

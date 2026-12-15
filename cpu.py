@@ -31,9 +31,14 @@ class CPU:
         self.log_cpus = psutil.cpu_count(logical=True)
         self.phys_cores = psutil.cpu_count(logical=False)
         self.freq = psutil.cpu_freq()
+        self.peak_usage = float("-inf")
+        self.peak_temp = float("-inf")
 
     def get_usage(self):
-        return psutil.cpu_percent(interval=None)
+        usage = psutil.cpu_percent(interval=None)
+        if usage > self.peak_usage:
+            self.peak_usage = usage
+        return usage
 
     def get_temp(self):
         temps = psutil.sensors_temperatures()
@@ -58,3 +63,12 @@ class CPU:
             return CRIT_TXT
         else:
             return ERR_TXT
+
+    def get_peak_temp(self):
+        temp = self.get_temp()
+        if temp > self.peak_temp:
+            self.peak_temp = temp
+        return self.peak_temp
+
+    def get_peak_usage(self):
+        return self.peak_usage
