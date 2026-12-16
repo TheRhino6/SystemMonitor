@@ -49,8 +49,9 @@ def main():
     labels, row_count = body
     ttk.Label(frm, text="Current").grid(column=1, row=0)
     ttk.Label(frm, text="Peak").grid(column=2, row=0)
-    ttk.Button(frm, text="Quit", style="App.TButton", command = on_closing).grid(column=2, row=row_count)
-    ttk.Button(frm, text="Hide", style="App.TButton", command=minimize_window).grid(column=1, row=row_count)
+    ttk.Label(frm, text="Average").grid(column=3, row=0)
+    ttk.Button(frm, text="Quit", style="App.TButton", command = on_closing).grid(column=3, row=row_count)
+    ttk.Button(frm, text="Hide", style="App.TButton", command=minimize_window).grid(column=2, row=row_count)
 
     # Initial call to start the refresh loop
     refreshVitals(labels)

@@ -23,6 +23,7 @@ class GPU:
         self.gpu = handle if handle else None # Get the first GPU if it exists, otherwise set to None
         self.__index = index
         self.peak_temp = float("-inf")
+        self.temp_his = []
 
     def get_index(self):
         return self.__index
@@ -34,7 +35,15 @@ class GPU:
             return f"GPU{self.__index} Temp:"
 
     def get_temp(self):
-        return pynvml.nvmlDeviceGetTemperature(self.gpu, pynvml.NVML_TEMPERATURE_GPU) if self.gpu else None
+        temp = pynvml.nvmlDeviceGetTemperature(self.gpu, pynvml.NVML_TEMPERATURE_GPU) if self.gpu else None
+        #update peak
+        if temp > self.peak_temp:
+            self.peak_temp = temp
+        #update history
+        if len(self.temp_his) >= 1000:
+            self.temp_his.pop(0)
+        self.temp_his.append(temp)
+        return temp
 
     def get_max_temp(self):
         return pynvml.nvmlDeviceGetTemperatureThreshold(self.gpu, pynvml.NVML_TEMPERATURE_THRESHOLD_GPU_MAX) if self.gpu else None#max operation temperature
@@ -59,10 +68,14 @@ class GPU:
             return "blue"
 
     def get_peak_temp(self):
-        temp = self.get_temp()
-        if temp > self.peak_temp:
-            self.peak_temp = temp
         return self.peak_temp
+
+    def get_avg_temp(self):
+        total = 0
+        div = len(self.temp_his)
+        for num in self.temp_his:
+            total += num
+        return total/div
 
     def __close__(self):
         if self._initialized:

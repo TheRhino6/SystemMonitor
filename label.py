@@ -32,7 +32,10 @@ def label_create(frm, hardware):
             cpu_peak_label = ttk.Label(frm, text="0%")
             cpu_peak_label.grid(column=2, row=row_count)
             cpu_peak_usage = {"label":cpu_peak_label, "method": hardware["cpu"].get_peak_usage, "unit": "%"}
-            label_list["CPU_Usage"] = (cpu_usage, cpu_peak_usage)
+            cpu_avg_label = ttk.Label(frm, text="0%")
+            cpu_avg_label.grid(column=3, row=row_count)
+            cpu_avg_usage = {"label":cpu_avg_label, "method": hardware["cpu"].get_avg_usage, "unit": "%"}
+            label_list["CPU_Usage"] = (cpu_usage, cpu_peak_usage, cpu_avg_usage)
             row_count += 1
 
             ttk.Label(frm, text="CPU temp:").grid(column=0, row=row_count)
@@ -42,7 +45,10 @@ def label_create(frm, hardware):
             cputz_peak_label = ttk.Label(frm, text="0°C")
             cputz_peak_label.grid(column=2, row=row_count)
             cpu_peak_temp = {"label": cputz_peak_label, "method": hardware["cpu"].get_peak_temp, "unit": "°C"}
-            label_list["CPU_temp"] = (cpu_temp, cpu_peak_temp)
+            cputz_avg_label = ttk.Label(frm, text="0°C")
+            cputz_avg_label.grid(column=3, row=row_count)
+            cpu_avg_temp = {"label":cputz_avg_label, "method": hardware["cpu"].get_avg_temp, "unit": "°C"}
+            label_list["CPU_temp"] = (cpu_temp, cpu_peak_temp, cpu_avg_temp)
             row_count += 1
 
         elif comp == "motherboard":
@@ -53,7 +59,10 @@ def label_create(frm, hardware):
             ram_peak_label = ttk.Label(frm, text="0%")
             ram_peak_label.grid(column=2, row=row_count)
             ram_peak = {"label": ram_peak_label, "method": hardware['motherboard'].get_ram_peak, "unit": "%"}
-            label_list["RAM_Usage"] = (ram_usage, ram_peak)
+            ram_avg_label = ttk.Label(frm, text="0%")
+            ram_avg_label.grid(column=3, row=row_count)
+            ram_avg = {"label": ram_avg_label, "method": hardware['motherboard'].get_avg_ram, "unit": "%"}
+            label_list["RAM_Usage"] = (ram_usage, ram_peak, ram_avg)
             row_count += 1
 
             ttk.Label(frm, text="Disk Usage:").grid(column=0, row=row_count)
@@ -63,7 +72,10 @@ def label_create(frm, hardware):
             disk_peak_label = ttk.Label(frm, text="0%")
             disk_peak_label.grid(column=2, row=row_count)
             disk_peak = {"label": disk_peak_label, "method": hardware['motherboard'].get_disk_peak, "unit": "%"}
-            label_list["Disk_usage"] = (disk_usage, disk_peak)
+            disk_avg_label = ttk.Label(frm, text="0%")
+            disk_avg_label.grid(column=3, row=row_count)
+            disk_avg = {"label": disk_avg_label, "method": hardware['motherboard'].get_avg_disk, "unit": "%"}
+            label_list["Disk_usage"] = (disk_usage, disk_peak, disk_avg)
             row_count += 1
 
             ttk.Label(frm, text="Network Speed:").grid(column=0, row=row_count)
@@ -73,7 +85,10 @@ def label_create(frm, hardware):
             net_peak_label = ttk.Label(frm, text="0.00 MB/s")
             net_peak_label.grid(column=2, row=row_count)
             net_peak = {"label": net_peak_label, "method": lambda: f"{hardware['motherboard'].get_net_peak() / 1000000:.2f}", "unit": " MB/s"}
-            label_list["Net_Speed"] = (net_speed, net_peak)
+            net_avg_label = ttk.Label(frm, text="0.00 MB/s")
+            net_avg_label.grid(column=3, row=row_count)
+            net_avg = {"label": net_avg_label, "method": lambda: f"{hardware['motherboard'].get_avg_net() / 1000000:.2f}", "unit": " MB/s"}
+            label_list["Net_Speed"] = (net_speed, net_peak, net_avg)
             row_count += 1
 
         elif comp == "GPUs":
@@ -85,7 +100,10 @@ def label_create(frm, hardware):
                 gpu_peak_temp_label = ttk.Label(frm, text="0°C")
                 gpu_peak_temp_label.grid(column=2, row=row_count)
                 gpu_peak = {"label": gpu_peak_temp_label, "method": gpu.get_peak_temp, "unit": "°C"}
-                label_list[f"GPU{gpu.get_index()}_Temp"] = (gpu_temp, gpu_peak)
+                gpu_avg_label = ttk.Label(frm, text="0°C")
+                gpu_avg_label.grid(column=3, row=row_count)
+                gpu_avg_temp = {"label": gpu_avg_label, "method": gpu.get_avg_temp, "unit": "°C"}
+                label_list[f"GPU{gpu.get_index()}_Temp"] = (gpu_temp, gpu_peak, gpu_avg_temp)
                 row_count += 1
 
         elif comp == "SSDs":
@@ -97,7 +115,10 @@ def label_create(frm, hardware):
                 ssd_peak_temp_label = ttk.Label(frm, text="0°C")
                 ssd_peak_temp_label.grid(column=2, row=row_count)
                 ssd_peak_temp = {"label": ssd_peak_temp_label, "method": ssd.get_peak_temp, "unit": "°C"}
-                label_list[f"SSD{ssd.get_index()}_Temp"] = (ssd_temp, ssd_peak_temp)
+                ssd_avg_label = ttk.Label(frm, text="0°C")
+                ssd_avg_label.grid(column=3, row=row_count)
+                ssd_avg_temp = {"label": ssd_avg_label, "method": ssd.get_avg_temp, "unit": "°C"}
+                label_list[f"SSD{ssd.get_index()}_Temp"] = (ssd_temp, ssd_peak_temp, ssd_avg_temp)
                 row_count += 1
 
     return (label_list, row_count)
@@ -111,3 +132,7 @@ def update_vitals(labels):
 
         peak = part[1]
         peak["label"].config(text=f"{peak['method']()}{peak['unit']}")
+
+        avg = part[2]
+        avg_value = avg['method']()
+        avg["label"].config(text=f"{float(avg_value):.2f}{avg['unit']}")

@@ -10,12 +10,30 @@ class Motherboard:
         self.net_peak = float('-inf')
         self._last_network_bytes = None
         self._last_network_sample_time = None
+        self.ram_his = []
+        self.disk_his = []
+        self.net_his = []
 
     def get_ram_usage(self):
-        return psutil.virtual_memory().percent
+        usage = psutil.virtual_memory().percent
+        #update peak
+        if usage > self.ram_peak:
+            self.ram_peak = usage
+        #update history
+        if len(self.ram_his) >= 1000:
+            self.ram_his.pop(0)
+        self.ram_his.append(usage)
+        return usage
 
     def get_disk_usage(self):
-        return psutil.disk_usage('/').percent
+        usage = psutil.disk_usage('/').percent
+        if usage > self.disk_peak:
+                self.disk_peak = usage
+        #update history
+        if len(self.disk_his) >= 1000:
+            self.disk_his.pop(0)
+        self.disk_his.append(usage)
+        return usage
 
     def get_network_speed(self):
         net_io = psutil.net_io_counters()
@@ -32,6 +50,9 @@ class Motherboard:
         self._last_network_sample_time = sample_time
         if speed > self.net_peak:
             self.net_peak = speed
+        if len(self.net_his) >= 1000:
+            self.net_his = speed
+        self.net_his.append(speed)
         return speed
 
     def get_ethernet_controller_temp(self):
@@ -47,19 +68,34 @@ class Motherboard:
         return temps['r8169_0_f00:00'][0].critical if 'r8169_0_f00:00' in temps else None
 
     def get_ram_peak(self):
-        usage = self.get_ram_usage()
-        if usage > self.ram_peak:
-            self.ram_peak = usage
         return self.ram_peak
 
     def get_disk_peak(self):
-        usage = self.get_disk_usage()
-        if usage > self.disk_peak:
-            self.disk_peak = usage
         return self.disk_peak
 
     def get_net_peak(self):
         return self.net_peak
+
+    def get_avg_ram(self):
+        total = 0
+        div = len(self.ram_his)
+        for num in self.ram_his:
+            total += num
+        return total/div
+
+    def get_avg_disk(self):
+        total = 0
+        div = len(self.disk_his)
+        for num in self.disk_his:
+            total += num
+        return total/div
+
+    def get_avg_net(self):
+        total = 0
+        div = len(self.net_his)
+        for num in self.net_his:
+            total += num
+        return total/div
 
 def get_ssd_list():
     ssds = []
@@ -79,6 +115,7 @@ class SSD:
         self.__index = index
         self.__sys_ind = sys_ind
         self.peak_temp = float('-inf')
+        self.temp_his = []
 
     def get_index(self):
         return self.__index
@@ -88,7 +125,15 @@ class SSD:
 
     def get_temp(self):
         temps = psutil.sensors_temperatures()
-        return temps['nvme'][self.__sys_ind].current if 'nvme' in temps else None
+        temp =  temps['nvme'][self.__sys_ind].current if 'nvme' in temps else None
+        #update peak
+        if temp > self.peak_temp:
+            self.peak_temp = temp#
+        #update history
+        if len(self.temp_his) >= 1000:
+            self.temp_his.pop(0)
+        self.temp_his.append(temp)
+        return temp
 
     def get_high_temp(self):
         temps = psutil.sensors_temperatures()
@@ -112,7 +157,11 @@ class SSD:
             return ERR_TXT
 
     def get_peak_temp(self):
-        temp = self.get_temp()
-        if temp > self.peak_temp:
-            self.peak_temp = temp
         return self.peak_temp
+
+    def get_avg_temp(self):
+        total = 0
+        div = len(self.temp_his)
+        for num in self.temp_his:
+            total += num
+        return total/div
